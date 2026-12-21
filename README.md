@@ -18,7 +18,9 @@
 |---|---|
 | [tools/lceda-check.mjs](tools/lceda-check.mjs) | 工程自检（6 条命令，只读） |
 | [tools/lceda-stock.mjs](tools/lceda-stock.mjs) | 立创库存/可贴片核对 |
-| [tools/lceda-xlsx.mjs](tools/lceda-xlsx.mjs) | 上面两个脚本共用的 xlsx/zip 读取器（零依赖） |
+| [tools/lceda-init.mjs](tools/lceda-init.mjs) | 在目标工程里生成 `AGENTS.md`（约束索引）+ 备份目录 |
+| [tools/lceda-xlsx.mjs](tools/lceda-xlsx.mjs) | 上面几个脚本共用的 xlsx/zip 读取器（零依赖） |
+| [templates/AGENTS.md](templates/AGENTS.md) | 工程级 `AGENTS.md` 模板，`lceda-init` 会填好路径 |
 
 ## 安装
 
@@ -63,6 +65,7 @@
 2. 用真实输出汇报四项：node 版本、lceda-pro doctor 的 ok/connected、stats 的器件/网络数、lceda-stock 查询 C25804 的库存；
    任何一项失败就按 SETUP.md §6 排查，不要跳过、不要假设成功；
 3. 目标工程是：<工程根目录>（不存在就说明要新建空白工程，按 SETUP.md §4.1 建）；
+   然后在该工程根目录执行 `node $KIT/tools/lceda-init.mjs`，生成 AGENTS.md 与备份目录，并把生成的 AGENTS.md 读完；
 4. 再读 $KIT/00-需求澄清.md，按对应情况问我需求：
    - 每个问题都给出你推荐的选项和一句理由，让我一句话就能答；
    - 需要读文件才能判断的先读，读不出来的列成「待确认」，不要猜；
@@ -88,7 +91,7 @@
    node ../lceda-ai-kit/tools/lceda-check.mjs stats
    ```
 3. 新工程建自己的知识库，只写**项目事实**（板框、层叠、网络、位号、决策）；流程一律引用本套件，不复制正文。
-4. 顺序永远是：**00 澄清 → 01 编辑 → 02 格式 → 04 下单**，中途换料走 03。
+4. 顺序永远是：**`lceda-init` 生成 AGENTS.md → 00 澄清 → 01 编辑 → 02 格式 → 04 下单**，中途换料走 03。
 
 ## 命令
 
@@ -115,6 +118,14 @@
 - 退出码 `0` = 通过，`1` = 有失败项（脚本项必须全绿才算过）。
 - 脚本只是**预筛**，规则判定以 `lceda-pro` 调 DRC 为准。
 
+`lceda-init.mjs`（在工程根目录执行，写 `AGENTS.md` + 备份目录，不碰工程文件）：
+
+| 用法 | 说明 |
+|---|---|
+| `-- <工程根>` | 指定工程；省略就用当前目录 |
+| `--force` | 覆盖已存在且内容不同的 `AGENTS.md` |
+| `--backup-dir <名字>` | 备份目录名，默认 `<工程名>_backup` |
+
 ## 官方文档
 
 - 扩展 API 开发指南：<https://prodocs.easyeda.com/cn/api/guide/>
@@ -127,7 +138,7 @@
 
 ## 首次使用要改的地方
 
-- 建 `<备份目录>`（默认 `<工程名>_backup/`），第一次改动前先备份。
+- 每个工程跑一次 `node "<安装路径>/tools/lceda-init.mjs"`，它会生成 `AGENTS.md` 和备份目录；`AGENTS.md` 的「本工程事实」一栏由你或 Agent 填。
 - [04-下单前检查](04-下单前检查.md) 里的 `<最小间距 mil>` 换成该工程 DRC 规则值（脚本默认 5.98 mil = 0.152 mm，即嘉立创常规工艺下限）。
 
 ## 维护约定
