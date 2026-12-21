@@ -18,27 +18,37 @@
 
 > PowerShell 抓不到 `lceda-pro` 的标准输出（`$x = & lceda-pro --help` 是空的）。在 PowerShell 里统一写成 `(& lceda-pro ... | Out-String)`，或用 Git Bash。
 
-## 2. 放置
+## 2. 获取与放置
 
-本套件是普通目录，拷到哪都行，**不要**复制进具体工程仓库（会变成两份会分叉的文档）。
+唯一来源是这个项目的仓库（GitHub 为上游，Gitee 为国内镜像，内容相同），克隆到你选定的目录，下文统一叫 `<安装路径>`：
+
+```bash
+git clone https://gitee.com/samuelhg/lceda-ai-kit.git "<安装路径>"            # 国内推荐
+git clone git@github.com:samuelwhg/lceda-ai-kit.git "<安装路径>"              # GitHub，已配 SSH 密钥
+git clone https://github.com/samuelwhg/lceda-ai-kit.git "<安装路径>"          # GitHub，走 HTTPS
+```
+
+- 没有 git：在仓库页下载 ZIP 解压，内容与克隆一致。
+- 装完的目录结构：
 
 ```
-<kit路径>/
+<安装路径>/
 ├── 00-需求澄清.md  01-工作流.md  02-格式与陷阱.md  03-元件替换.md  04-下单前检查.md
 ├── README.md  SETUP.md
 └── tools/lceda-check.mjs  lceda-stock.mjs  lceda-xlsx.mjs
 ```
 
+- **不要**复制进具体工程仓库（会变成两份会分叉的文档）。
 - 没有 `package.json`，**不需要** `npm install`。
-- 升级 = 用新目录覆盖旧目录；升级后重跑 §3。
-- `<kit路径>` 在文档里是占位符，执行时替换成真实路径（含空格要加引号）。
+- 升级 = `git -C "<安装路径>" pull --ff-only`，然后重跑 §3。
+- `<安装路径>` 在文档里是占位符，执行时替换成真实路径（含空格要加引号）。
 
 ## 3. 验证安装（三条，缺一不可）
 
 ```bash
 node --version                                              # 期望 v18 或更高
 lceda-pro doctor                                            # 期望 {"ok":true,...}
-node <kit路径>/tools/lceda-check.mjs stats                  # 在任一已有工程根目录执行
+node <安装路径>/tools/lceda-check.mjs stats                  # 在任一已有工程根目录执行
 ```
 
 第三条打印出「文件 … 行数 … 放置器件 …」= 装好了。
@@ -52,7 +62,7 @@ node <kit路径>/tools/lceda-check.mjs stats                  # 在任一已有�
 库存工具需要网络，单独验证一次：
 
 ```bash
-node <kit路径>/tools/lceda-stock.mjs C25804 --qty 10
+node <安装路径>/tools/lceda-stock.mjs C25804 --qty 10
 ```
 
 期望输出 `ok` 与库存/价格。报「限流/非 JSON」就等 1 分钟或加 `--delay 2000`。
@@ -80,17 +90,20 @@ node <kit路径>/tools/lceda-stock.mjs C25804 --qty 10
 
 ## 5. Agent 自检清单
 
-Agent 完成安装后，用实际输出回答这四条，缺一条就是没装好：
+Agent 完成安装后，用实际输出回答这五条，缺一条就是没装好：
 
-1. `node --version` 的实际版本号。
-2. `lceda-pro doctor` 的 `ok` 与 `connected` 值。
-3. `stats` 打印的器件数/网络数（或「目标目录还不是工程根」并说明如何定位）。
-4. `lceda-stock.mjs C25804 --qty 10` 是否返回库存数值。
+1. `<安装路径>` 的实际绝对路径，以及 `git -C "<安装路径>" log --oneline -1` 的版本行（ZIP 安装就说明来源日期）。
+2. `node --version` 的实际版本号。
+3. `lceda-pro doctor` 的 `ok` 与 `connected` 值。
+4. `stats` 打印的器件数/网络数（或「目标目录还不是工程根」并说明如何定位）。
+5. `lceda-stock.mjs C25804 --qty 10` 是否返回库存数值。
 
 ## 6. 故障排查
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
+| `git clone` HTTPS 报 `Connection was reset` | 网络对 GitHub HTTPS 不通 | 换 Gitee 地址 `https://gitee.com/samuelhg/lceda-ai-kit.git`，或改用 SSH、下载 ZIP |
+| `git clone` SSH 报 `Permission denied (publickey)` | 本机没有可用密钥 | 生成 `ssh-keygen -t ed25519` 并加到 GitHub，或下载 ZIP |
 | `lceda-pro` 不是命令 | 安装目录未进 PATH | 用完整路径；或把 `<安装目录>` 加进 PATH |
 | PowerShell 里 `lceda-pro` 无输出 | 该程序不走 PowerShell 管道 | `(& lceda-pro ... | Out-String)`，或换 Git Bash |
 | `npm` 报「禁止运行脚本」 | PowerShell 执行策略 | 管理员执行 `Set-ExecutionPolicy RemoteSigned` |

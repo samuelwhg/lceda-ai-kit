@@ -24,54 +24,68 @@
 
 没有 npm 依赖，不需要 `npm install`。
 
-1. **Node.js ≥ 18**（脚本只用 `node:fs` / `node:path` / `node:zlib` / `fetch`）：
+1. **拿到套件**，克隆到你想放的位置（下文统一叫 `<安装路径>`）：
+   ```bash
+   # 国内推荐（Gitee）
+   git clone https://gitee.com/samuelhg/lceda-ai-kit.git "<安装路径>"
+   # 海外/已配 SSH 密钥（GitHub）
+   git clone git@github.com:samuelwhg/lceda-ai-kit.git "<安装路径>"
+   ```
+   两个仓库内容相同（GitHub 为上游，Gitee 为镜像）。没有 git 就直接在仓库页下载 ZIP 解压。三种方式拿到的目录一样，都不用 `npm install`。
+2. **Node.js ≥ 18**（脚本只用 `node:fs` / `node:path` / `node:zlib` / `fetch`）：
    ```bash
    node --version
    ```
-2. **嘉立创EDA专业版客户端 ≥ V4.1.70**（可选但强烈推荐，内置 `lceda-pro` 命令行）：
+3. **嘉立创EDA专业版客户端 ≥ V4.1.70**（可选但强烈推荐，内置 `lceda-pro` 命令行）：
    ```bash
    lceda-pro doctor
    ```
    `{"ok":true,...}` 即可用；`connected:false` 只表示编辑器没开。没装客户端时，本套件的文件解析工具仍可独立工作。
-3. 验证安装：在**任意已有工程根目录**执行
+4. **验证安装**：`cd` 到你的目标工程根目录（里面有 `pcb/*.epcb2`），执行
    ```bash
-   node <kit路径>/tools/lceda-check.mjs stats
+   node "<安装路径>/tools/lceda-check.mjs" stats
    ```
    打印「放置器件 …」即正常；报 `未找到 pcb/*.epcb2` 说明当前目录不是工程根。
 
-> `<kit路径>` 指本目录所在位置。套件不写死安装路径，文档里一律用这个占位符。
+> `<安装路径>` 就是你克隆到的那个目录，文档里所有 `<安装路径>` 都指它。想升级：`git -C "<安装路径>" pull --ff-only`。
 
 ### 交给 AI Agent 自动安装
 
-把下面整段复制给 Agent，先把两处占位符 `<kit路径>`、`<工程根目录>` 换成真实路径。它会自己装完并停在「等你确认需求」这一步：
+把下面整段复制给 Agent，只需要改 `<工程根目录>`（你的工程在哪）；安装路径没指定就让 Agent 自己选并告诉你。它会装完并停在「等你确认需求」这一步：
 
 ```text
-你负责初始化并使用「LCEDA Pro × AI 工程套件」。
-套件目录：<kit路径>
+你负责安装并使用「LCEDA Pro × AI 工程套件」。
+仓库：https://gitee.com/samuelhg/lceda-ai-kit.git（国内）或 https://github.com/samuelwhg/lceda-ai-kit.git
 
-1. 先完整读 <kit路径>/SETUP.md，按 §1~§3 检查环境并验证安装；
+0. 先问我一句：套件装到哪个目录（默认建议 ~/lceda-ai-kit），记作 KIT；
+   没装 git 就用 ZIP；装了 git 优先克隆 Gitee 地址，Gitee 不通再用 GitHub（SSH：git@github.com:samuelwhg/lceda-ai-kit.git）；
+1. 完整读 $KIT/SETUP.md，按 §1~§3 检查环境并验证安装；
 2. 用真实输出汇报四项：node 版本、lceda-pro doctor 的 ok/connected、stats 的器件/网络数、lceda-stock 查询 C25804 的库存；
    任何一项失败就按 SETUP.md §6 排查，不要跳过、不要假设成功；
 3. 目标工程是：<工程根目录>（不存在就说明要新建空白工程，按 SETUP.md §4.1 建）；
-4. 然后读 <kit路径>/00-需求澄清.md，按对应情况问我需求：
+4. 再读 $KIT/00-需求澄清.md，按对应情况问我需求：
    - 每个问题都给出你推荐的选项和一句理由，让我一句话就能答；
    - 需要读文件才能判断的先读，读不出来的列成「待确认」，不要猜；
-   - 选型后先跑 lceda-stock 核对库存，没确认的需求不许开工；
-5. 我确认需求确认单之后，才按 01-工作流.md 开始改文件。
+   - 选型后先跑 $KIT/tools/lceda-stock.mjs 核对库存，没确认的需求不许开工；
+5. 我确认需求确认单之后，才按 $KIT/01-工作流.md 开始改文件。
 ```
 
 > Agent 侧不需要额外依赖：套件零 npm 包，只需要 Node ≥ 18；装了嘉立创EDA专业版客户端才能用 DRC、导出、器件搜索等 CLI 能力。
 
 ## 怎么用
 
-1. 本套件是独立目录，放哪都行，不进具体工程仓库。
+1. 本套件是独立目录，克隆到哪都行，**不要**复制进具体工程仓库（会分叉成两份）。
 2. 在**目标工程根目录**调用（脚本按当前工作目录找 `pcb/*.epcb2`、`sch/**`、`production/`，无需配置）：
    ```bash
-   node <kit路径>/tools/lceda-check.mjs <命令>
+   node "<安装路径>/tools/lceda-check.mjs" <命令>
    ```
-   也可以传工程根（路径含空格要加引号）：
+   也可以先 `cd <安装路径>`，把工程根当参数传进去（路径含空格要加引号）：
    ```bash
    node tools/lceda-check.mjs "<工程根>" <命令>
+   ```
+   工程根和套件是兄弟目录时，用相对路径更省事：
+   ```bash
+   node ../lceda-ai-kit/tools/lceda-check.mjs stats
    ```
 3. 新工程建自己的知识库，只写**项目事实**（板框、层叠、网络、位号、决策）；流程一律引用本套件，不复制正文。
 4. 顺序永远是：**00 澄清 → 01 编辑 → 02 格式 → 04 下单**，中途换料走 03。
