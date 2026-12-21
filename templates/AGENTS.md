@@ -15,7 +15,7 @@ KIT = {{KIT}}
 
 `00 澄清需求` → `01 编辑` → `02 格式（只在写脚本改文件时）` → `03 换料` → `04 下单`
 
-## 2. 六条硬约束
+## 2. 七条硬约束
 
 | # | 约束 | 正文 |
 |---|---|---|
@@ -25,6 +25,7 @@ KIT = {{KIT}}
 | 4 | 直接改盘前**先关 EDA**；要开着改就走 `lceda-pro invoke` | `01-工作流.md` R2 |
 | 5 | 改前备份，改完用**同一套脚本复核** | `01` R3、R6 |
 | 6 | **不臆造**封装/器件/UUID；引脚以 PCB 实际网络为准 | `01` R5、R7 |
+| 7 | 线宽信号 ≥10mil、电源 ≥15mil，不直角，差分并走，4 层板加回流过孔 | `05-布局布线.md` |
 
 其余：`01` 的 R1/R4 与三条红线、`02` 的 9 条解析陷阱、`04` 的脚本门禁，都要遵守。
 
@@ -34,6 +35,7 @@ KIT = {{KIT}}
 node "{{KIT}}/tools/lceda-check.mjs" stats      # 工程概况（在工程根目录执行）
 node "{{KIT}}/tools/lceda-check.mjs" nets       # 焊盘网络/孤网/有网无铜
 node "{{KIT}}/tools/lceda-check.mjs" fresh      # 生产文件是否落后于源文件
+node "{{KIT}}/tools/lceda-check.mjs" route      # 线宽/直角/回流过孔（05）
 node "{{KIT}}/tools/lceda-stock.mjs" C25804 --qty 10
 lceda-pro doctor                                # CLI 状态
 lceda-pro doc api --search <关键词>              # 查 API，别凭记忆

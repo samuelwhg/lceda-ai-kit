@@ -8,6 +8,7 @@
  *   node tools/lceda-check.mjs bom  [--bom <xlsx>] [--pnp <xlsx>]
  *   node tools/lceda-check.mjs drill [--zip <gerber.zip>]
  *   node tools/lceda-check.mjs space [--min 5.98] [--top 20]
+ *   node tools/lceda-check.mjs route [--sig-min 10] [--pwr-min 15] [--return-via <mil>]
  *   node tools/lceda-check.mjs fresh
  *
  * 全部为只读检查，不修改任何文件。退出码：0 = 全部通过，1 = 有失败项。
@@ -387,9 +388,90 @@ function cmdFresh() {
   }
 }
 
-const table = { stats: cmdStats, nets: cmdNets, bom: cmdBom, drill: cmdDrill, space: cmdSpace, fresh: cmdFresh };
+function cmdRoute() {
+  const sigMin = Number(opt('sig-min', '10'));
+  const pwrMin = Number(opt('pwr-min', '15'));
+  const retVia = Number(opt('return-via', '0'));
+  const top = Number(opt('top', '20'));
+  const powerRe = new RegExp(opt('power', '^(VBUS|VSYS|VBAT|VIN|VCC|VDD|VCC_?\\d?V?|\\+?(3V3|5V|12V|1V8|2V5)|DVCC|AVCC)$'), 'i');
+  const isPower = net => powerRe.test(net || '');
+  const isGround = net => /GND|VSS/i.test(net || '');
+
+  const thin = board.tracks.filter(t => t.width < (isPower(t.netName) ? pwrMin : sigMin));
+  const thinSig = thin.filter(t => !isPower(t.netName)).length;
+  const thinPwr = thin.length - thinSig;
+  console.log(`线宽: 信号 <${sigMin}mil ${thinSig} 处 / 电源 <${pwrMin}mil ${thinPwr} 处`);
+  for (const t of thin.slice(0, top)) {
+    console.log(`  ${String(t.width).padStart(5)}mil  ${t.netName || '?'}  L${t.layerId} (${t.startX},${t.startY})-(${t.endX},${t.endY})${isPower(t.netName) ? '  [电源]' : ''}`);
+  }
+  if (thin.length > top) console.log(`  … 另有 ${thin.length - top} 处`);
+  if (thin.length) fail = 1;
+
+  const groups = new Map();
+  for (const t of board.tracks) {
+    const k = t.netName + '|' + t.layerId;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(t);
+  }
+  const corners = [];
+  for (const [k, arr] of groups) {
+    for (let i = 0; i < arr.length; i++) for (let j = i + 1; j < arr.length; j++) {
+      const a = arr[i], b = arr[j];
+      const pa = [[a.startX, a.startY], [a.endX, a.endY]];
+      const pb = [[b.startX, b.startY], [b.endX, b.endY]];
+      for (let pi = 0; pi < 2; pi++) for (let pj = 0; pj < 2; pj++) {
+        const p = pa[pi], q = pb[pj];
+        if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01) continue;
+        const va = [pa[1 - pi][0] - p[0], pa[1 - pi][1] - p[1]];
+        const vb = [pb[1 - pj][0] - q[0], pb[1 - pj][1] - q[1]];
+        const la = Math.hypot(va[0], va[1]), lb = Math.hypot(vb[0], vb[1]);
+        if (!la || !lb) continue;
+        const ang = Math.acos(Math.max(-1, Math.min(1, (va[0] * vb[0] + va[1] * vb[1]) / (la * lb)))) * 180 / Math.PI;
+        if (Math.abs(ang - 90) <= 2) corners.push({ k, p, ang });
+      }
+    }
+  }
+  const seen = new Set();
+  const uniq = corners.filter(c => {
+    const key = c.k + '|' + c.p[0].toFixed(1) + '|' + c.p[1].toFixed(1);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  corners.length = 0;
+  corners.push(...uniq);
+  console.log(`直角拐角 ${corners.length} 处（含 T 型 90° 分支，需看图确认）`);
+  for (const c of corners.slice(0, top)) console.log(`  ${c.ang.toFixed(0)}°  ${c.k}  (${c.p[0].toFixed(1)},${c.p[1].toFixed(1)})`);
+  if (corners.length > top) console.log(`  … 另有 ${corners.length - top} 处`);
+  if (corners.length) fail = 1;
+
+  if (retVia > 0) {
+    const gnd = board.vias.filter(v => isGround(v.netName));
+    const sig = board.vias.filter(v => !isGround(v.netName));
+    if (!gnd.length) {
+      console.log(`回流过孔: 跳过（无地过孔，可能靠铺铜回流）；非地过孔 ${sig.length} 个`);
+    } else {
+      const far = [];
+      for (const v of sig) {
+        let m = Infinity;
+        for (const g of gnd) m = Math.min(m, Math.hypot(v.centerX - g.centerX, v.centerY - g.centerY));
+        if (m > retVia) far.push({ v, m });
+      }
+      console.log(`回流过孔: 非地过孔 ${sig.length} 个 / 地过孔 ${gnd.length} 个，>${retVia}mil 的 ${far.length} 个`);
+      for (const f of far.slice(0, top)) {
+        console.log(`  ${f.m.toFixed(0)}mil  ${f.v.netName}  (${f.v.centerX},${f.v.centerY})`);
+      }
+      if (far.length) fail = 1;
+    }
+  } else {
+    console.log('回流过孔: 未检查（4 层及以上建议加 --return-via 100）');
+  }
+  console.log('差分对平行/等距为人工项，见 05-布局布线.md');
+}
+
+const table = { stats: cmdStats, nets: cmdNets, bom: cmdBom, drill: cmdDrill, space: cmdSpace, route: cmdRoute, fresh: cmdFresh };
 const cmd = args.find(a => Object.prototype.hasOwnProperty.call(table, a));
-if (!cmd) { console.log('用法: node tools/lceda-check.mjs <stats|nets|bom|drill|space|fresh> [工程根目录] [--选项]'); process.exit(1); }
+if (!cmd) { console.log('用法: node tools/lceda-check.mjs <stats|nets|bom|drill|space|route|fresh> [工程根目录] [--选项]'); process.exit(1); }
 table[cmd]();
 process.exit(fail);
 
