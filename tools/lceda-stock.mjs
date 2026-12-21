@@ -5,6 +5,7 @@
  * 用法：
  *   node tools/lceda-stock.mjs C25804 C14663 [--qty 10]
  *   node tools/lceda-stock.mjs --from-bom <BOM.xlsx> [--boards 5]
+ *   node tools/lceda-stock.mjs --from-bom <BOM.xlsx> --urls     # 只列 型号/厂商/商城链接，用于抓手册
  *
  * 判据：在售 + 可贴片(SMT) + 库存 >= 需求 × --ratio(默认 1.1)
  * 数据源：嘉立创器件接口（编辑器放置器件时用的同一份数据），只读，不下载库内容。
@@ -20,6 +21,7 @@ const ratio = Number(opt('ratio', '1.1'));
 const boards = Number(opt('boards', '1'));
 const flatQty = Number(opt('qty', '1'));
 const bomFile = opt('from-bom', null);
+const urlsOnly = args.includes('--urls');
 
 const API = 'https://easyeda.com/api/products/';
 const HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', Referer: 'https://easyeda.com/' };
@@ -64,6 +66,9 @@ function toItem(lcsc, need, result) {
     smt: result.SMT === true,
     onSale: Number(result.jlcOnSale) === 1,
     partClass: para['JLCPCB Part Class'] || '',
+    manu: para.Manufacturer || '',
+    mpn: para['Manufacturer Part'] || '',
+    url: (intl.url || cn.url || ''),
   };
 }
 
@@ -113,7 +118,7 @@ async function main() {
 
   if (!ids.length) {
     console.log('用法: node tools/lceda-stock.mjs <C编号...> [--qty N]');
-    console.log('      node tools/lceda-stock.mjs --from-bom <BOM.xlsx> [--boards N] [--ratio 1.1]');
+    console.log('      node tools/lceda-stock.mjs --from-bom <BOM.xlsx> [--boards N] [--ratio 1.1] [--urls]');
     return 1;
   }
 
@@ -135,6 +140,13 @@ async function main() {
   await Promise.all([worker(), worker()]);
 
   out.sort((a, b) => a.lcsc.localeCompare(b.lcsc));
+  if (urlsOnly) {
+    for (const it of out) {
+      if (it.error) { failed++; console.log(`${it.lcsc}\t错误: ${it.error}`); continue; }
+      console.log([it.lcsc, it.title, it.manu, it.mpn, it.url].join('\t'));
+    }
+    return failed ? 1 : 0;
+  }
   for (const it of out) {
     if (it.error) { failed++; console.log(it.lcsc.padEnd(8) + '  ⚠ 查询失败: ' + it.error); continue; }
     if (verdict(it).length) failed++;

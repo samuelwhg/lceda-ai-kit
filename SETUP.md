@@ -94,7 +94,7 @@ node "<安装路径>/tools/lceda-init.mjs"
 
 它只做两件事，不碰任何 `.eprj3` 文件：
 
-1. 按 [templates/AGENTS.md](templates/AGENTS.md) 生成 `<工程根>/AGENTS.md`，自动填好 `<安装路径>` 与工程名。这是给 Agent 的**约束索引**：六条硬约束 + 命令 + 本工程事实栏，正文全部指回套件。
+1. 按 [templates/AGENTS.md](templates/AGENTS.md) 生成 `<工程根>/AGENTS.md`，自动填好 `<安装路径>` 与工程名。这是给 Agent 的**约束索引**：七条硬约束 + 命令 + 本工程事实栏，正文全部指回套件。
 2. 建备份目录 `<工程名>_backup/`（可用 `--backup-dir` 改名）。
 
 | 情况 | 行为 |
@@ -104,6 +104,14 @@ node "<安装路径>/tools/lceda-init.mjs"
 | 目录下没有 `pcb/` | 提示不像是工程根，退出码 1；确认无误加 `--force` |
 
 生成后把 `AGENTS.md` §4「本工程事实」补上（板框、层叠、网络约定、位号、订单、待确认）。流程正文一律引用套件，不要复制进来。
+
+### 4.4 知识库（可选，推荐）
+
+`AGENTS.md` 只放索引，项目事实建议单独建库。建库前先问用户（话术见 [00 §6.1](00-需求澄清.md)），要建就用 `project-kb` 技能装一次、在工程根说「创建知识库」：
+
+- 国内 <https://gitee.com/samuelhg/kb-skill>，镜像 <https://github.com/samuelwhg/kb-skill>
+- 装库不等于建库；建库只补缺失文件，不覆盖已有内容
+- 建完把 `AGENTS.md` §4 的「知识库」一行改成 `docs/`，需求确认单和芯片资料都入库（[00 §6.2](00-需求澄清.md)）
 
 ## 5. Agent 自检清单
 
