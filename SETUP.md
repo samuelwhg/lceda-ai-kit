@@ -23,9 +23,8 @@
 唯一来源是这个项目的仓库（GitHub 为上游，Gitee 为国内镜像，内容相同），克隆到你选定的目录，下文统一叫 `<安装路径>`：
 
 ```bash
-git clone https://gitee.com/samuelhg/lceda-ai-kit.git "<安装路径>"            # 国内推荐
-git clone git@github.com:samuelwhg/lceda-ai-kit.git "<安装路径>"              # GitHub，已配 SSH 密钥
-git clone https://github.com/samuelwhg/lceda-ai-kit.git "<安装路径>"          # GitHub，走 HTTPS
+git clone https://gitee.com/samuelhg/lceda-ai-kit.git "<安装路径>"       # 国内推荐
+git clone https://github.com/samuelwhg/lceda-ai-kit.git "<安装路径>"    # 上游
 ```
 
 - 没有 git：在仓库页下载 ZIP 解压，内容与克隆一致。
@@ -102,8 +101,7 @@ Agent 完成安装后，用实际输出回答这五条，缺一条就是没装�
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `git clone` HTTPS 报 `Connection was reset` | 网络对 GitHub HTTPS 不通 | 换 Gitee 地址 `https://gitee.com/samuelhg/lceda-ai-kit.git`，或改用 SSH、下载 ZIP |
-| `git clone` SSH 报 `Permission denied (publickey)` | 本机没有可用密钥 | 生成 `ssh-keygen -t ed25519` 并加到 GitHub，或下载 ZIP |
+| `git clone` HTTPS 报 `Connection was reset` | 网络对 GitHub 不通 | 换 Gitee 地址 `https://gitee.com/samuelhg/lceda-ai-kit.git`，或下载 ZIP |
 | `lceda-pro` 不是命令 | 安装目录未进 PATH | 用完整路径；或把 `<安装目录>` 加进 PATH |
 | PowerShell 里 `lceda-pro` 无输出 | 该程序不走 PowerShell 管道 | `(& lceda-pro ... | Out-String)`，或换 Git Bash |
 | `npm` 报「禁止运行脚本」 | PowerShell 执行策略 | 管理员执行 `Set-ExecutionPolicy RemoteSigned` |

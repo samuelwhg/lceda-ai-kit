@@ -28,8 +28,8 @@
    ```bash
    # 国内推荐（Gitee）
    git clone https://gitee.com/samuelhg/lceda-ai-kit.git "<安装路径>"
-   # 海外/已配 SSH 密钥（GitHub）
-   git clone git@github.com:samuelwhg/lceda-ai-kit.git "<安装路径>"
+   # 上游（GitHub）
+   git clone https://github.com/samuelwhg/lceda-ai-kit.git "<安装路径>"
    ```
    两个仓库内容相同（GitHub 为上游，Gitee 为镜像）。没有 git 就直接在仓库页下载 ZIP 解压。三种方式拿到的目录一样，都不用 `npm install`。
 2. **Node.js ≥ 18**（脚本只用 `node:fs` / `node:path` / `node:zlib` / `fetch`）：
@@ -58,7 +58,7 @@
 仓库：https://gitee.com/samuelhg/lceda-ai-kit.git（国内）或 https://github.com/samuelwhg/lceda-ai-kit.git
 
 0. 先问我一句：套件装到哪个目录（默认建议 ~/lceda-ai-kit），记作 KIT；
-   没装 git 就用 ZIP；装了 git 优先克隆 Gitee 地址，Gitee 不通再用 GitHub（SSH：git@github.com:samuelwhg/lceda-ai-kit.git）；
+   没装 git 就用 ZIP；装了 git 优先克隆 Gitee 地址，Gitee 不通再试 https://github.com/samuelwhg/lceda-ai-kit.git；
 1. 完整读 $KIT/SETUP.md，按 §1~§3 检查环境并验证安装；
 2. 用真实输出汇报四项：node 版本、lceda-pro doctor 的 ok/connected、stats 的器件/网络数、lceda-stock 查询 C25804 的库存；
    任何一项失败就按 SETUP.md §6 排查，不要跳过、不要假设成功；
