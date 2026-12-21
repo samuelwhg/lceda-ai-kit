@@ -50,7 +50,23 @@ lceda-pro doc api --search <关键词>              # 查 API，别凭记忆
 - 已下单记录（日期/板厂/数量）：
 - 待确认：
 
-## 5. 维护
+## 5. 固件阶段（板子打样后）
+
+触发：用户说要写固件 / 调通，或板子已在打样。**做板阶段不要配。**
+
+四个乐鑫官方 MCP，认证与过期重连见 `{{KIT}}/07-乐鑫MCP.md`：
+
+| name | 认证 |
+|---|---|
+| `espressif-components` | 免认证 |
+| `espressif-docs` | OAuth（`mcp-remote` 桥，token 在 `~/.mcp-auth/mcp-remote-v1/`） |
+| `espressif-engineering` | OAuth（同上，与 docs 独立授权） |
+| `ESP-RainMaker-MCP` | 先 `uv run esp-rainmaker-cli login`，再挂本地 server.py |
+
+- 401 / 工具列表为空 → 按 07 §3 处理，别带着半通的 MCP 干活。
+- 改客户端配置并触发浏览器授权属于**改环境**，先问用户。
+
+## 6. 维护
 
 - 本文件只索引，正文一律在套件里；本文件与套件冲突时以套件为准。
 - 重新生成：`node "{{KIT}}/tools/lceda-init.mjs" --force`
