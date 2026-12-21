@@ -14,12 +14,14 @@
 | [03-元件替换](03-元件替换.md) | 缺料/停产需要换型号或换封装时 |
 | [04-下单前检查](04-下单前检查.md) | 每次导生产文件前后 |
 | [05-布局布线](05-布局布线.md) | 画线前：线宽、直角、差分、回流过孔 |
+| [06-器件资料](06-器件资料.md) | 手册从哪下、怎么命名存放、怎么解析 |
 
 | 工具 | 作用 |
 |---|---|
 | [tools/lceda-check.mjs](tools/lceda-check.mjs) | 工程自检（6 条命令，只读） |
 | [tools/lceda-stock.mjs](tools/lceda-stock.mjs) | 立创库存/可贴片核对 |
 | [tools/lceda-init.mjs](tools/lceda-init.mjs) | 在目标工程里生成 `AGENTS.md`（约束索引）+ 备份目录 |
+| [tools/lceda-datasheet.mjs](tools/lceda-datasheet.mjs) | 数据手册清单（页数/重复）与正文抽取 |
 | [tools/lceda-xlsx.mjs](tools/lceda-xlsx.mjs) | 上面几个脚本共用的 xlsx/zip 读取器（零依赖） |
 | [templates/AGENTS.md](templates/AGENTS.md) | 工程级 `AGENTS.md` 模板，`lceda-init` 会填好路径 |
 
@@ -129,6 +131,15 @@
 | `-- <工程根>` | 指定工程；省略就用当前目录 |
 | `--force` | 覆盖已存在且内容不同的 `AGENTS.md` |
 | `--backup-dir <名字>` | 备份目录名，默认 `<工程名>_backup` |
+
+`lceda-datasheet.mjs`（手册清单与正文抽取，见 [06](06-器件资料.md)）：
+
+| 用法 | 说明 |
+|---|---|
+| `--scan [目录]` | 列出 PDF 的型号/厂商/页数/sha256，标出重复；默认扫 `docs/datasheets` |
+| `--text <pdf> [--pages 1-3]` | 用系统 `pdftotext` 抽正文（查引脚表、电气极限） |
+
+> `pdfinfo` / `pdftotext` 是可选依赖（poppler-utils）；没装时 `--scan` 页数留空、`--text` 直接报错，不猜。
 
 ## 官方文档
 
