@@ -55,6 +55,8 @@
 
 > `<安装路径>` 就是你克隆到的那个目录，文档里所有 `<安装路径>` 都指它。想升级：`git -C "<安装路径>" pull --ff-only`。
 
+> 官方安装指引（VS Code / Git / Node ≥ 20.5.0）见 <https://prodocs.easyeda.com/cn/api/guide/how-to-start.html>；本套件自身只要 Node ≥ 18。要开发 `.eext` 扩展是另一条轨，7 步逐条写在 [SETUP §2.1](SETUP.md)。
+
 ### 交给 AI Agent 自动安装
 
 把下面整段复制给 Agent，只需要改 `<工程根目录>`（你的工程在哪）；安装路径没指定就让 Agent 自己选并告诉你。它会装完并停在「等你确认需求」这一步：
@@ -66,6 +68,7 @@
 0. 先问我一句：套件装到哪个目录（默认建议 ~/lceda-ai-kit），记作 KIT；
    没装 git 就用 ZIP；装了 git 优先克隆 Gitee 地址，Gitee 不通再试 https://github.com/samuelwhg/lceda-ai-kit.git；
 1. 完整读 $KIT/SETUP.md，按 §1~§3 检查环境并验证安装；
+   如果我要的是开发 .eext 扩展（而不是用套件改板），按 SETUP.md §2.1 的官方 7 步另做，不要混进套件安装；
 2. 用真实输出汇报四项：node 版本、lceda-pro doctor 的 ok/connected、stats 的器件/网络数、lceda-stock 查询 C25804 的库存；
    任何一项失败就按 SETUP.md §6 排查，不要跳过、不要假设成功；
 3. 目标工程是：<工程根目录>（不存在就说明要新建空白工程，按 SETUP.md §4.1 建）；

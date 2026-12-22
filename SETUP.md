@@ -7,9 +7,16 @@
 
 | 项 | 要求 | 检查命令 | 不满足时 |
 |---|---|---|---|
-| Node.js | ≥ 18（用到了 `fetch`） | `node --version` | 装 LTS 版后重开终端 |
+| Node.js | ≥ 18（用到了 `fetch`）；要跑官方扩展开发轨则 ≥ 20.17.0 | `node --version` | 装 LTS 版后重开终端 |
+| Git | 可选，没有就在仓库页下 ZIP | `git --version` | 装 Git，或改用 ZIP |
 | 嘉立创EDA专业版客户端 | ≥ V4.1.70（要 CLI） | `lceda-pro doctor` | 装客户端；没装也能用文件解析工具，但做不了 DRC/导出 |
+| VS Code | 可选，只有开发扩展才需要 | — | 官方指引要求，只跑本套件不用装 |
 | 本套件位置 | 路径尽量无空格、无中文 | 看实际路径 | 有空格也能用，命令里必须加引号 |
+
+> 官方指引的三个前置（VS Code / Git / Node.js）和版本阈值以官方为准：
+> <https://prodocs.easyeda.com/cn/api/guide/how-to-start.html>（页面写 Node ≥ 20.5.0，给 AI 的精简版
+> <https://prodocs.lceda.cn/docs/how-to-start-for-ai.md> 写 ≥ 20.17.0）。本套件自身只用 Node 内置模块，
+> ≥ 18 即可跑；两者冲突时按官方阈值准备，免得后面开发扩展时返工。
 
 `lceda-pro doctor` 返回 `{"ok":true,...}` 即可用：
 
@@ -41,6 +48,25 @@ git clone https://github.com/samuelwhg/lceda-ai-kit.git "<安装路径>"    # �
 - 没有 `package.json`，**不需要** `npm install`。
 - 升级 = `git -C "<安装路径>" pull --ff-only`，然后重跑 §3。
 - `<安装路径>` 在文档里是占位符，执行时替换成真实路径（含空格要加引号）。
+
+### 2.1 官方指引里的另一半：扩展开发轨（只在要写扩展时执行）
+
+上文装的是**本套件**（文档 + `.mjs` 脚本 + CLI 调用）。如果目标是做一个能导入嘉立创EDA专业版的
+`.eext` 扩展，官方指引第 4 节是另一条独立轨，本套件不代办，照原文执行：
+
+| 步 | 做什么 | 验证 |
+|---|---|---|
+| 1 | `node -v`，要求 ≥ 20.17.0（旧了让用户自己装/切，别代升级） | 版本号 |
+| 2 | `git clone --depth=1 https://github.com/easyeda/easyeda-api-sdk.git my-extension`（目录 ASCII、无空格；GitHub 不通就用镜像或 ZIP） | 拉到 `src/`、`extension.json`、`package.json` |
+| 3 | `cd my-extension && npm install` | 退出码 0、`node_modules/` 生成 |
+| 4 | 填根目录 `extension.json`：`name`（仅 `a-z0-9-`，5–30 字）、`displayName`、`description`、`publisher`、`license`、`version`；`uuid` 留空，首次 build 自动生成回填 | 字段齐全、`name` 符合字符规则 |
+| 5 | 写入口 `/src/index.ts`（ECMAScript Next，类型来自 `@jlceda/pro-api-types`） | — |
+| 6 | `npm run build` | 退出码 0，且 `build/dist/<name>_v<version>.eext` 存在 |
+| 7 | 导入是**唯一的人工步骤**：新版客户端 `设置 → 扩展 → 扩展管理器… → 导入扩展`；旧版 `高级 → 扩展管理器… → 导入`，选上一步的 `.eext` | 用户回话确认导入成功 |
+
+- 改完源码要升 `version`（修 bug 升 patch）再 build，让用户重新导入。
+- 扩展跑在编辑器主线程：DOM、外部请求、直接本地读写都受限，走扩展 API。查 API 用 `lceda-pro doc api`。
+- 把 `.eext` 的**绝对路径**交给用户，并说明第 7 步的菜单位置，别只说「构建成功」。
 
 ## 3. 验证安装（三条，缺一不可）
 
